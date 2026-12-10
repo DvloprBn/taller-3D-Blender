@@ -5,7 +5,7 @@
 - **Situación:** práctica `home/` (la granja) en pausa por decisión del dueño.
 - **Hecho:** exterior completo (5 fases) y su video; sala completa (4 fases); comedor y entrada, fase 1.
 - **Pruebas:** huecos del exterior comprobados por rayo (21, ninguno tapado) y revisión visual de renders; no hay pruebas automáticas ni se probó regenerar desde un clon limpio.
-- **Video de la sala:** `home/render/recorrido_sala.mp4` seguía renderizando al cierre (cuadro 215 de 480 a las 20:17; fin estimado 20:50). **Verificar que terminó.**
+- **Video de la sala:** `home/render/recorrido_sala.mp4` terminado a las 20:46 (480 cuadros); sin comentarios del dueño.
 - **Siguiente:** revisar las vistas previas del comedor y, si se aprueban, renders finales de la fase 1 y fase 2. Detalle en `PENDIENTES.md`.
 
 ## Cómo regenerar (desde `home/`)

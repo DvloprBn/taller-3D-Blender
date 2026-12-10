@@ -1,7 +1,7 @@
 # Taller 3D — pendientes
 
 ## Al retomar
-- [ ] Verificar que `home/render/recorrido_sala.mp4` terminó y que el dueño lo vea.
+- [ ] Comentarios del dueño sobre `home/render/recorrido_sala.mp4` (terminado el 2026-12-09).
 - [ ] Revisar la distribución del comedor (paso, puerta de la cocina, sitio de la escalera) con las vistas previas.
 - [ ] Renders finales de la fase 1 del comedor.
 
