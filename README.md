@@ -1,0 +1,20 @@
+# Taller 3D
+
+Prácticas de Blender. Proyectos de estudio: repositorio git **local**, sin remoto ni publicación.
+
+| Carpeta | Qué es | Estado |
+|---|---|---|
+| `home/` | La granja de The Last of Us Part II (inspiración, modelada desde cero) | En pausa desde el 2026-12-09: ver `ESTADO_PROYECTO.md` |
+
+## Documentos
+
+- `ESTADO_PROYECTO.md`: dónde estamos y cómo regenerar todo.
+- `PENDIENTES.md`: lo que falta.
+- `PROMPT_RETOMAR.md`: mensaje para abrir el siguiente chat.
+- `CLAUDE.md`: reglas de trabajo del taller.
+
+## Qué no entra al repositorio
+
+- `referencias/`: imágenes con derechos de autor. Solo en disco.
+- `render/`: imágenes y videos (pesados, se regeneran).
+- `*.blend` y `*.blend1`: se regeneran con los scripts.

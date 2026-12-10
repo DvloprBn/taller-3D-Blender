@@ -1,0 +1,6 @@
+# Solo código y documentos; lo demás se regenera o tiene derechos de autor
+referencias/
+render/
+*.blend
+*.blend[0-9]*
+__pycache__/
