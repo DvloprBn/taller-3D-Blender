@@ -25,3 +25,6 @@
 ## Del dueño
 - [ ] Practicar mover la vista en Blender (no le salió en el primer intento).
 - [ ] Copiar `taller-3d/` al disco externo: referencias, renders y videos no están en git.
+
+## Seguridad
+- [ ] Antes de publicar este repo: confirmar que no entran referencias, renders ni datos personales (hoy sin remoto).
