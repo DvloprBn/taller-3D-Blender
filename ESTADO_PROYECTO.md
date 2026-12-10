@@ -59,6 +59,8 @@ No se probó regenerar desde un clon limpio. Tras `comedor.py` siguen, en este o
 - Instanciar colecciones (no copiar objetos con formas animadas) mantiene ligero un campo de trigo al viento.
 - Probar 6 u 8 cuadros antes de un video evita renders perdidos (aparecieron fondo vacío, cámara cerca y entrada sin acabados).
 - Un MP4 está vacío hasta que el render termina.
+- Dos caras en el mismo plano se ven negras en Cycles: los forros se separan unos milímetros del muro.
+- Un video largo se renderiza como cuadros sueltos (reanudable) y se une al final; antes se comprueban choques de la cámara con rayos.
 
 ## Historial
 
