@@ -1,10 +1,10 @@
 # Taller 3D
 
-Prácticas de Blender. Proyectos de estudio: repositorio git **local**, sin remoto ni publicación.
+Prácticas de Blender (proyectos de estudio). Repositorio **público**: solo código y documentos.
 
 | Carpeta | Qué es | Estado |
 |---|---|---|
-| `home/` | La granja de The Last of Us Part II (inspiración, modelada desde cero) | En pausa desde el 2026-12-09: ver `ESTADO_PROYECTO.md` |
+| `home/` | La granja de The Last of Us Part II (inspiración, modelada desde cero) | Construida completa el 2026-12-10; falta el video final: ver `ESTADO_PROYECTO.md` |
 
 ## Documentos
 

@@ -1,11 +1,12 @@
-"""Comedor y entrada. Fase 1: los cuartos (paso, duela, muros, molduras, techo, puerta a la cocina).
+"""Comedor y entrada. Fase 1: los cuartos. Fase 2: escalera y muebles.
 
 Uso, desde esta carpeta (necesita sala.blend, que genera interiores.py):
     blender -b sala.blend --python comedor.py                 (renders finales, GPU)
     blender -b sala.blend --python comedor.py -- prueba       (vista rápida con el procesador)
 
-Guarda comedor.blend (toda la planta baja) y render/comedor1-*.png. No modifica sala.blend.
+Guarda comedor.blend (toda la planta baja) y render/comedor2-*.png. No modifica sala.blend.
 """
+import math
 import os
 import random
 import sys
@@ -124,14 +125,16 @@ duela("comedor_duela", X0, X1, Y0, Y1)
 duela("paso_duela", EX1, X0, PASO_Y0, PASO_Y1)
 lote = Lote("comedor_techo", col, yeso, moldura)
 lote.caja(X0, X1, Y0, Y1, TECHO, TECHO + 0.06)
-lote.caja(EX1 - 0.002, X0 + 0.002, PASO_Y0, PASO_Y1, PASO_Z, PASO_Z + 0.02, 1)
+lote.caja(EX1 - 0.012, X0 + 0.012, PASO_Y0, PASO_Y1, PASO_Z - 0.018, PASO_Z + 0.02, 1)
+for a, b in ((PASO_Y0, PASO_Y0 + 0.018), (PASO_Y1 - 0.018, PASO_Y1)):                  # jambas
+    lote.caja(EX1 - 0.012, X0 + 0.012, a, b, PISO, PASO_Z - 0.018, 1)
 lote.cerrar()
 
 # ---------------------------------------------------------------- muros
 pared("comedor_frente", Muro("c_frente", "x", Y0, 1, None), X0, X1,
       [(2.8, 1.35, 0.80, 1.45), (3.7, 1.35, 0.80, 1.45)])
 pared("comedor_derecho", Muro("c_derecha", "y", X1, -1, None), Y0, Y1,
-      [(2.3, 1.35, 1.0, 1.45), (6.4, 1.35, 1.0, 1.45)])
+      [(2.3, 1.35, 1.0, 1.45)])
 pared("comedor_entrada", Muro("c_izq", "y", X0, 1, None), Y0, TAB_Y, [paso])
 
 cocina = ((COCINA_X0 + COCINA_X1) / 2, PISO, COCINA_X1 - COCINA_X0, COCINA_Z - PISO)
@@ -154,10 +157,212 @@ def luz_area(nombre, pos, hacia, ancho, alto, energia, color):
     col.objects.link(o)
 
 
+# ---------------------------------------------------------------- fase 2: escalera
+nogal, bronce, laca = M["nogal"], M["bronce"], M["laca_blanca"]
+ESC_X0, ESC_X1 = TAB_X1 + 0.02, X1
+ESC_Y0, HUELLA, N = 4.30, 0.27, 15
+CONTRA = (TECHO + 0.20 - PISO) / N                     # sube hasta el piso de arriba
+HUECO_Y0, HUECO_Y1, ALTO = 4.75, ESC_Y0 + N * HUELLA + 0.35, 5.5
+
+
+def pieza(nombre, v, f, mat, suave=True):
+    me = bpy.data.meshes.new(nombre)
+    me.from_pydata(v, [], f)
+    me.materials.append(mat)
+    me.polygons.foreach_set("use_smooth", [suave] * len(me.polygons))
+    o = bpy.data.objects.new(nombre, me)
+    col.objects.link(o)
+    return o
+
+
+def torno(nombre, centro, perfil, mat, lados=24):
+    """Sólido de revolución. perfil = [(radio, altura relativa)]."""
+    v, f = [], []
+    for r, z in perfil:
+        for k in range(lados):
+            a = 2 * math.pi * k / lados
+            v.append((centro[0] + r * math.cos(a), centro[1] + r * math.sin(a), centro[2] + z))
+    for i in range(len(perfil) - 1):
+        p = i * lados
+        for k in range(lados):
+            f.append((p + k, p + (k + 1) % lados, p + lados + (k + 1) % lados, p + lados + k))
+    return pieza(nombre, v, f, mat)
+
+
+def tubo(nombre, puntos, radio, mat):
+    curva = bpy.data.curves.new(nombre, "CURVE")
+    curva.dimensions, curva.bevel_depth, curva.use_fill_caps = "3D", radio, True
+    tramo = curva.splines.new("POLY")
+    tramo.points.add(len(puntos) - 1)
+    for punto, co in zip(tramo.points, puntos):
+        punto.co = (*co, 1)
+    curva.materials.append(mat)
+    o = bpy.data.objects.new(nombre, curva)
+    col.objects.link(o)
+    return o
+
+
+# el techo se abre sobre la escalera y se cierra el cubo hasta arriba
+restar(bpy.data.objects["comedor_techo"], ESC_X0 - 0.02, X1 + 0.05, HUECO_Y0, HUECO_Y1,
+       TECHO - 0.1, TECHO + 0.1)
+cubo = Lote("escalera_cubo", col, papel, moldura, yeso)
+cubo.caja(ESC_X0 - 0.12, ESC_X0 - 0.02, HUECO_Y0, HUECO_Y1, TECHO + 0.06, ALTO)
+cubo.caja(X1 - 0.004, X1 + 0.05, HUECO_Y0, HUECO_Y1, TECHO, ALTO)
+cubo.caja(ESC_X0 - 0.12, X1, HUECO_Y0 - 0.1, HUECO_Y0, TECHO + 0.06, ALTO)
+cubo.caja(ESC_X0 - 0.12, X1, HUECO_Y1, HUECO_Y1 + 0.1, TECHO, ALTO)
+cubo.caja(ESC_X0 - 0.12, X1 + 0.05, HUECO_Y0 - 0.1, HUECO_Y1 + 0.1, ALTO, ALTO + 0.05, 2)
+cubo.caja(ESC_X0 - 0.02, ESC_X0, HUECO_Y0, HUECO_Y1, TECHO - 0.02, TECHO + 0.09, 1)    # canto
+cubo.cerrar()
+
+peld = Lote("escalera", col, nogal, moldura, friso)
+for i in range(N):
+    y, z = ESC_Y0 + i * HUELLA, PISO + (i + 1) * CONTRA
+    peld.caja(ESC_X0, X1, y - 0.03, y + HUELLA, z - 0.04, z, 0)                # huella
+    peld.caja(ESC_X0 + 0.01, X1, y, y + 0.025, z - CONTRA, z - 0.04, 1)        # contrahuella
+    peld.caja(ESC_X0, ESC_X0 + 0.03, y, y + HUELLA, PISO, z - 0.04, 2)         # costado
+peld.cerrar()
+
+# poste torneado, balaustres y pasamanos
+px, py = ESC_X0 + 0.04, ESC_Y0 - 0.07
+base = Lote("poste_base", col, nogal)
+base.caja(px - 0.07, px + 0.07, py - 0.07, py + 0.07, PISO, PISO + 0.30)
+base.caja(px - 0.065, px + 0.065, py - 0.065, py + 0.065, PISO + 0.93, PISO + 1.12)
+base.cerrar()
+torno("poste_fuste", (px, py, PISO + 0.30),
+      [(0.062, 0), (0.040, 0.05), (0.058, 0.10), (0.036, 0.16), (0.052, 0.34),
+       (0.034, 0.52), (0.055, 0.57), (0.040, 0.63)], nogal)
+torno("poste_remate", (px, py, PISO + 1.12),
+      [(0.080, 0), (0.080, 0.02), (0.030, 0.04), (0.058, 0.09), (0.050, 0.13), (0.0, 0.16)], nogal)
+
+
+def altura_baranda(y):
+    return PISO + CONTRA + (y - ESC_Y0) / HUELLA * CONTRA + 0.86
+
+
+fin = ESC_Y0 + (TAB_Y - 0.03 - ESC_Y0)                  # el pasamanos muere en el tabique
+y = ESC_Y0 + 0.07
+i = 0
+while y < fin - 0.03:
+    pie = PISO + (int((y - ESC_Y0) / HUELLA) + 1) * CONTRA
+    alto = altura_baranda(y) - pie
+    torno("balaustre", (px, y, pie),
+          [(0.018, 0), (0.018, 0.10), (0.011, 0.13), (0.021, alto * 0.42),
+           (0.010, alto * 0.75), (0.014, alto)], nogal, 12)
+    y += HUELLA / 2
+tubo("pasamanos", [(px, py, PISO + 1.02), (px, ESC_Y0, altura_baranda(ESC_Y0)),
+                   (px, fin, altura_baranda(fin))], 0.032, nogal)
+luz_area("luz_escalera", (5.75, 7.6, ALTO - 0.15), (0, -0.2, -1), 0.8, 1.2, 14.0, (1.0, 0.82, 0.62))
+
+# ---------------------------------------------------------------- mesa
+MX, MY, LARGO, ANCHO = 2.85, 3.35, 2.10, 1.05          # larga en x
+tapa = Lote("mesa_tapa", col, nogal)
+for k in range(6):
+    a = MY - ANCHO / 2 + k * ANCHO / 6
+    tapa.caja(MX - LARGO / 2, MX + LARGO / 2, a, a + ANCHO / 6 - 0.003, PISO + 0.735, PISO + 0.775)
+for dx0, dx1, dy0, dy1 in ((-0.93, 0.93, -0.43, -0.405), (-0.93, 0.93, 0.405, 0.43),
+                           (-0.93, -0.905, -0.405, 0.405), (0.905, 0.93, -0.405, 0.405)):
+    tapa.caja(MX + dx0, MX + dx1, MY + dy0, MY + dy1, PISO + 0.63, PISO + 0.735)
+tapa.cerrar()
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        torno("mesa_pata", (MX + sx * 0.91, MY + sy * 0.41, PISO),
+              [(0.0, 0), (0.028, 0), (0.040, 0.06), (0.025, 0.11), (0.048, 0.28), (0.030, 0.52),
+               (0.050, 0.57), (0.034, 0.63), (0.048, 0.64), (0.048, 0.735)], nogal)
+
+
+# ---------------------------------------------------------------- sillas (una malla, seis copias)
+def silla_modelo():
+    antes = set(col.objects)
+    asiento = Lote("silla_asiento", col, nogal)
+    asiento.caja(-0.22, 0.22, -0.21, 0.21, 0.445, 0.48)
+    for x in (-0.19, 0.19):                                            # largueros del respaldo
+        asiento.hexa([(x - 0.02, -0.21, 0.48), (x + 0.02, -0.21, 0.48), (x + 0.02, -0.175, 0.48),
+                      (x - 0.02, -0.175, 0.48), (x - 0.02, -0.275, 1.02), (x + 0.02, -0.275, 1.02),
+                      (x + 0.02, -0.245, 1.02), (x - 0.02, -0.245, 1.02)])
+    asiento.caja(-0.215, 0.215, -0.285, -0.245, 0.92, 1.01)             # copete
+    asiento.caja(-0.17, 0.17, -0.235, -0.215, 0.62, 0.66)
+    asiento.cerrar()
+    for x in (-0.18, 0.18):
+        for y in (-0.17, 0.17):
+            torno("silla_pata", (x, y, 0),
+                  [(0.0, 0), (0.018, 0), (0.024, 0.12), (0.017, 0.16), (0.028, 0.32), (0.024, 0.445)],
+                  nogal, 12)
+        tubo("silla_travesano", [(x, -0.17, 0.16), (x, 0.17, 0.16)], 0.011, nogal)
+    tubo("silla_travesano", [(-0.18, 0, 0.16), (0.18, 0, 0.16)], 0.011, nogal)
+    for x in (-0.085, 0.0, 0.085):                                     # barrotes
+        tubo("silla_barrote", [(x, -0.226, 0.65), (x, -0.262, 0.93)], 0.010, nogal)
+    return [o for o in col.objects if o not in antes]
+
+
+modelo = silla_modelo()
+lugares = [(MX - 0.5, MY - 0.70, 4), (MX + 0.5, MY - 0.66, -3), (MX - 0.5, MY + 0.68, 183),
+           (MX + 0.5, MY + 0.74, 174), (MX - 1.30, MY, -86), (MX + 1.38, MY + 0.04, 98)]
+for n, (x, y, giro) in enumerate(lugares):
+    a = math.radians(giro)
+    for o in modelo:
+        c = o if n == 0 else o.copy()
+        if n:
+            col.objects.link(c)
+        if n == 0:
+            continue
+        base_ = Vector(o.location)
+        c.location = (x + base_.x * math.cos(a) - base_.y * math.sin(a),
+                      y + base_.x * math.sin(a) + base_.y * math.cos(a), PISO)
+        c.rotation_euler.z = a
+x, y, giro = lugares[0]
+for o in modelo:
+    o.location, o.rotation_euler.z = (x, y, PISO), math.radians(giro)
+
+# ---------------------------------------------------------------- candil
+cz = 2.30
+tubo("candil_cadena", [(MX, MY, TECHO), (MX, MY, cz + 0.22)], 0.008, bronce)
+torno("candil_roseton", (MX, MY, TECHO - 0.04), [(0.0, 0), (0.07, 0.01), (0.09, 0.04)], bronce)
+torno("candil_cuerpo", (MX, MY, cz - 0.12),
+      [(0.0, 0), (0.025, 0.03), (0.012, 0.06), (0.075, 0.13), (0.03, 0.20), (0.018, 0.30), (0.0, 0.35)], bronce)
+cera = M["moldura"]
+for k in range(6):
+    a = 2 * math.pi * k / 6 + 0.3
+    dx, dy = math.cos(a), math.sin(a)
+    tubo("candil_brazo", [(MX + dx * r, MY + dy * r, cz + h) for r, h in
+                          ((0.04, 0.0), (0.12, -0.08), (0.23, -0.10), (0.31, -0.05), (0.33, 0.04))],
+         0.010, bronce)
+    p = (MX + dx * 0.33, MY + dy * 0.33, cz + 0.04)
+    torno("candil_plato", p, [(0.0, 0), (0.045, 0.008), (0.05, 0.022), (0.016, 0.026)], bronce, 16)
+    torno("candil_vela", (p[0], p[1], p[2] + 0.02), [(0.014, 0), (0.014, 0.10), (0.0, 0.106)], cera, 10)
+
+# ---------------------------------------------------------------- entrada: banca y perchero
+BX0, BX1, BY0, BY1 = EX1 - 0.46, EX1 - 0.03, 6.10, 7.45
+banca = Lote("banca", col, nogal)
+banca.caja(BX0, BX1, BY0, BY1, PISO + 0.43, PISO + 0.47)
+for a in (BY0, BY1 - 0.05):
+    banca.caja(BX0 + 0.02, BX1, a, a + 0.05, PISO, PISO + 0.43)
+    banca.caja(BX0 + 0.02, BX1, a, a + 0.05, PISO + 0.64, PISO + 0.68)          # brazo
+    banca.caja(BX0 + 0.04, BX0 + 0.09, a, a + 0.05, PISO + 0.47, PISO + 0.64)
+    banca.caja(BX1 - 0.05, BX1, a, a + 0.05, PISO + 0.47, PISO + 0.98)
+banca.caja(BX1 - 0.035, BX1, BY0 + 0.05, BY1 - 0.05, PISO + 0.88, PISO + 0.98)
+y = BY0 + 0.13
+while y < BY1 - 0.12:
+    banca.caja(BX1 - 0.025, BX1 - 0.005, y, y + 0.05, PISO + 0.47, PISO + 0.88)
+    y += 0.13
+banca.caja(BX0 + 0.05, BX0 + 0.08, BY0 + 0.05, BY1 - 0.05, PISO + 0.12, PISO + 0.17)
+banca.cerrar()
+
+rx, ry = -0.42, 2.68
+torno("perchero_poste", (rx, ry, PISO),
+      [(0.0, 0.06), (0.05, 0.07), (0.028, 0.16), (0.040, 0.40), (0.022, 0.55), (0.028, 1.55),
+       (0.045, 1.62), (0.022, 1.68), (0.038, 1.74), (0.0, 1.79)], nogal)
+for k in range(4):
+    a = 2 * math.pi * k / 4 + 0.6
+    dx, dy = math.cos(a), math.sin(a)
+    tubo("perchero_pie", [(rx + dx * r, ry + dy * r, PISO + h) for r, h in
+                          ((0.02, 0.22), (0.11, 0.11), (0.21, 0.02))], 0.018, nogal)
+    tubo("perchero_gancho", [(rx + dx * r, ry + dy * r, PISO + h) for r, h in
+                             ((0.02, 1.50), (0.10, 1.52), (0.14, 1.58), (0.15, 1.64))], 0.012, bronce)
+
 calida, tenue = (1.0, 0.80, 0.58), (1.0, 0.86, 0.70)
 for x in (2.8, 3.7):
     luz_area("luz_c_ventana", (x, Y0 - 0.12, 2.07), (0, 1, -0.2), 0.8, 1.45, 8.0, calida)
-for y in (2.3, 6.4):
+for y in (2.3,):
     luz_area("luz_c_ventana", (X1 + 0.12, y, 2.07), (-1, 0, -0.2), 1.0, 1.45, 12.0, calida)
 luz_area("luz_c_relleno", (3.0, 3.4, TECHO - 0.15), (0, 0, -1), 2.5, 2.5, 14.0, tenue)
 luz_area("luz_entrada_ventana", (-0.95, EY0 - 0.12, 2.02), (0, 1, -0.2), 0.9, 1.45, 8.0, calida)
@@ -176,6 +381,9 @@ def camara(nombre, posicion, punto, lente):
 vistas = {
     "comedor": camara("cam_comedor", (0.45, 0.75, 2.20), (4.7, 6.2, 1.55), 18),
     "paso": camara("cam_comedor_paso", (6.05, 1.0, 2.20), (0.2, 4.8, 1.55), 20),
+    "mesa": camara("cam_mesa", (0.85, 1.05, 2.05), (3.5, 4.1, 1.25), 24),
+    "escalera": camara("cam_escalera", (2.5, 1.7, 2.15), (5.6, 5.5, 1.75), 24),
+    "banca": camara("cam_banca", (-2.85, 5.0, 1.95), (-0.35, 6.85, 1.1), 24),
     "entrada": camara("cam_entrada", (-2.45, 7.3, 2.20), (-1.0, 2.4, 1.45), 20),
 }
 
@@ -192,7 +400,7 @@ scene.view_settings.exposure = 0.85
 carpeta = "prueba_comedor" if prueba else ""
 for nombre, cam in vistas.items():
     scene.camera = cam
-    scene.render.filepath = os.path.join(AQUI, "render", carpeta, f"comedor1-{nombre}.png")
+    scene.render.filepath = os.path.join(AQUI, "render", carpeta, f"comedor2-{nombre}.png")
     bpy.ops.render.render(write_still=True)
 
 scene.camera = vistas["comedor"]

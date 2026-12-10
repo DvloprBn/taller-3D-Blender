@@ -1,12 +1,12 @@
 # Taller 3D — estado
 
-## ESTADO VIVO (2026-12-09)
+## ESTADO VIVO (2026-12-10)
 
-- **Situación:** práctica `home/` (la granja) en pausa por decisión del dueño.
-- **Hecho:** exterior completo (5 fases) y su video; sala completa (4 fases); comedor y entrada, fase 1.
-- **Pruebas:** huecos del exterior comprobados por rayo (21, ninguno tapado) y revisión visual de renders; no hay pruebas automáticas ni se probó regenerar desde un clon limpio.
-- **Video de la sala:** `home/render/recorrido_sala.mp4` terminado a las 20:46 (480 cuadros); sin comentarios del dueño.
-- **Siguiente:** revisar las vistas previas del comedor y, si se aprueban, renders finales de la fase 1 y fase 2. Detalle en `PENDIENTES.md`.
+- **Situación:** práctica `home/` (la granja) construida por completo; falta la revisión del dueño y el video final.
+- **Hecho:** exterior, sala, comedor y entrada (4 fases), cocina, planta alta (pasillo y dos recámaras), granero y tractor. Escena completa en `home/casa.blend`.
+- **Pruebas:** huecos del exterior comprobados por rayo (antes de amueblar) y revisión visual de renders; no hay pruebas automáticas, no se comprobaron choques entre muebles ni se probó regenerar desde un clon limpio.
+- **Video final:** renderizando desde el 2026-12-10 como proceso independiente (1,440 cuadros, 60 s, 720p). Resultado: `home/render/granja.mp4`; registro: `home/render/video.log`. Si se cortó: `sh home/render/lanzar.sh` (o `home/video_casa.py` a mano, ver cabecera) retoma desde el último cuadro.
+- **Siguiente:** revisar el video y la escena. El proyecto nuevo «The Dreaming» (`dvlopmnt/the-dreaming`) va en su propio chat y repo.
 
 ## Cómo regenerar (desde `home/`)
 
@@ -20,7 +20,15 @@
 | `$B -b sala.blend --python video_sala.py` | `recorrido_sala.blend` y el video de la sala |
 | `$B -b sala.blend --python comedor.py` | `comedor.blend` y renders del comedor (`-- prueba` usa el procesador) |
 
-No se probó regenerar desde un clon limpio.
+No se probó regenerar desde un clon limpio. Tras `comedor.py` siguen, en este orden (con `-- prueba` para vistas rápidas):
+
+| Comando | Produce |
+|---|---|
+| `$B -b comedor.blend --python objetos_comedor.py` | `comedor3.blend` (fases 3 y 4) |
+| `$B -b comedor3.blend --python cocina.py` | `cocina.blend` |
+| `$B -b cocina.blend --python planta_alta.py` | `alta.blend` |
+| `$B -b alta.blend --python extras.py` | `casa.blend`: escena completa, con granero y tractor |
+| `$B -b casa.blend --python video_casa.py` y luego `$B -b --factory-startup --python video_casa.py -- montar` | `render/granja.mp4` |
 
 ## Archivos
 
@@ -33,6 +41,8 @@ No se probó regenerar desde un clon limpio.
 | `interiores.py` | Sala (4 fases) y acabados de la entrada |
 | `comedor.py` | Comedor y paso desde la entrada |
 | `video.py`, `video_sala.py` | Recorridos de cámara |
+| `comun.py` | Ayudantes que comparten los cuatro scripts siguientes |
+| `objetos_comedor.py`, `cocina.py`, `planta_alta.py`, `extras.py` | Objetos y luz del comedor, cocina, planta alta, granero y tractor |
 
 ## Decisiones
 
@@ -41,7 +51,8 @@ No se probó regenerar desde un clon limpio.
 - Sala «del ventilador» (opción A); libreros angostos (46 cm) para conservar las ventanas.
 - Interiores con todo apagado, como en el juego. En la sala el sol entra por las ventanas traseras (solo en `sala.blend`).
 - En los interiores se quitan los vidrios opacos para que entre la luz.
-- Comedor: planta baja del volumen de dos pisos; escalera a la derecha sin planta alta; la cocina queda como puerta y se hará aparte.
+- La ventana trasera del muro derecho del comedor se tapa por dentro porque la cruzaría la escalera (por fuera sigue igual).
+- Comedor: planta baja del volumen de dos pisos; escalera a la derecha. La planta alta y la cocina se agregaron el 2026-12-10.
 
 ## Lo aprendido
 
@@ -54,3 +65,5 @@ No se probó regenerar desde un clon limpio.
 | Fecha | Qué |
 |---|---|
 | 2026-12-09 | Conexión con el MCP de Blender, prueba del gato (borrada), granja exterior completa y su video, sala completa, fase 1 del comedor; video de la sala lanzado. Repositorio local y cierre |
+| 2026-12-10 | Distribución del comedor aprobada; franja negra del paso corregida (caras en el mismo plano); fase 2 construida y renderizada |
+| 2026-12-10 | Fases 3 y 4 del comedor, cocina, planta alta, granero y tractor; renders finales |

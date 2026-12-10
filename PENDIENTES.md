@@ -1,18 +1,14 @@
 # Taller 3D — pendientes
 
 ## Al retomar
-- [ ] Comentarios del dueño sobre `home/render/recorrido_sala.mp4` (terminado el 2026-12-09).
-- [ ] Revisar la distribución del comedor (paso, puerta de la cocina, sitio de la escalera) con las vistas previas.
-- [ ] Renders finales de la fase 1 del comedor.
-
-## Comedor y entrada
-- [ ] Fase 2: escalera con poste torneado (abrir el techo), mesa, sillas, candil, banca y perchero.
-- [ ] Fase 3: vajilla, repisas con reloj, cuadros, cortinas y objetos de la entrada.
-- [ ] Fase 4: luz de tarde, apagada.
+- [ ] Revisar los renders finales (`home/render/` fase3, cocina, alta y casa), incluida la ventana tapada por la escalera.
+- [ ] Revisar el video final `home/render/granja.mp4` (en render el 2026-12-10); ver completo antes de darlo por bueno.
+- [ ] Comentarios del dueño sobre `home/render/recorrido_sala.mp4`.
 
 ## Después
-- [ ] Cocina como cuarto aparte (hoy detrás de la puerta se ve la pintura exterior).
-- [ ] Extras: granero y tractor.
+- [x] Cocina como cuarto aparte.
+- [x] Extras: granero y tractor.
+- [ ] Proyecto siguiente (al terminar la granja): la casa de sus sueños, en modo enseñanza, con corto animado y recorrido con teclado. Chat y repo propios: «The Dreaming» (`dvlopmnt/the-dreaming`).
 
 ## Por revisar por el dueño
 - [ ] Exterior fase 5 y video exterior.
@@ -27,4 +23,4 @@
 - [ ] Copiar `taller-3d/` al disco externo: referencias, renders y videos no están en git.
 
 ## Seguridad
-- [ ] Antes de publicar este repo: confirmar que no entran referencias, renders ni datos personales (hoy sin remoto).
+- [ ] En cada subida (repo público): confirmar que no entran referencias, renders ni datos personales. Revisado el 2026-12-10.

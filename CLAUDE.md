@@ -6,4 +6,4 @@
 - La fuente de verdad son los scripts. Un cambio hecho a mano en un `.blend` se pierde al regenerarlo.
 - Antes de un render largo, probar cuadros sueltos. Con un video renderizando, previsualizar solo con el procesador.
 - No reemplazar la escena abierta en el Blender del dueño sin avisar (puede tener cambios sin guardar).
-- Sin remoto: si algún día se sube, los repos de estudio son públicos (revisar antes de subir).
+- El remoto es **público** (`DvloprBn/taller-3D-Blender`): antes de cada subida, revisar que no entren referencias, renders ni datos personales.
