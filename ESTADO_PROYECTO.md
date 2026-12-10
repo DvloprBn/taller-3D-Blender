@@ -2,16 +2,11 @@
 
 ## ESTADO VIVO (2026-12-09)
 
-Proyecto `home/` (la granja) **en pausa por decisión del dueño**. Pendientes: solo en `PENDIENTES.md`.
-
-| Parte | Estado |
-|---|---|
-| Exterior, fases 1 a 5 (volumen, huecos, relieve, materiales, entorno y luz) | Construido; sin comentarios del dueño sobre la fase 5 |
-| Video exterior (`render/recorrido.mp4`, 16 s, 1080p) | Terminado; sin revisar por el dueño |
-| Sala, fases 1 a 4 (cuarto, muebles, detalles, luz de tarde apagada) | Construida; fase 4 sin revisar |
-| Video de la sala (`render/recorrido_sala.mp4`, 20 s, 720p) | Renderizando al documentar (cuadro 200 de 480 a las 20:15; fin estimado 20:50). **Verificar que terminó** |
-| Comedor y entrada, fase 1 (cuartos y paso) | Construida; solo vistas previas en `render/prueba_comedor/`, sin renders finales |
-| Comedor y entrada, fases 2 a 4 | Sin empezar |
+- **Situación:** práctica `home/` (la granja) en pausa por decisión del dueño.
+- **Hecho:** exterior completo (5 fases) y su video; sala completa (4 fases); comedor y entrada, fase 1.
+- **Pruebas:** huecos del exterior comprobados por rayo (21, ninguno tapado) y revisión visual de renders; no hay pruebas automáticas ni se probó regenerar desde un clon limpio.
+- **Video de la sala:** `home/render/recorrido_sala.mp4` seguía renderizando al cierre (cuadro 215 de 480 a las 20:17; fin estimado 20:50). **Verificar que terminó.**
+- **Siguiente:** revisar las vistas previas del comedor y, si se aprueban, renders finales de la fase 1 y fase 2. Detalle en `PENDIENTES.md`.
 
 ## Cómo regenerar (desde `home/`)
 
@@ -58,4 +53,4 @@ No se probó regenerar desde un clon limpio.
 
 | Fecha | Qué |
 |---|---|
-| 2026-12-09 | Conexión con el MCP de Blender, prueba del gato (borrada), granja exterior completa y su video, sala completa y su video, fase 1 del comedor. Repositorio local |
+| 2026-12-09 | Conexión con el MCP de Blender, prueba del gato (borrada), granja exterior completa y su video, sala completa, fase 1 del comedor; video de la sala lanzado. Repositorio local y cierre |
