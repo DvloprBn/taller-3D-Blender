@@ -4,3 +4,10 @@ render/
 *.blend
 *.blend[0-9]*
 __pycache__/
+
+# Fotos personales: nunca al repo público (traen ubicación GPS en sus metadatos)
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp
